@@ -20,7 +20,9 @@ package org.incenp.obofoundry.sssom;
 
 import org.incenp.obofoundry.sssom.model.EntityType;
 import org.incenp.obofoundry.sssom.model.MappingCardinality;
+import org.incenp.obofoundry.sssom.model.MappingJustification;
 import org.incenp.obofoundry.sssom.model.Version;
+import org.incenp.obofoundry.sssom.slots.EntityReferenceSlot;
 import org.incenp.obofoundry.sssom.slots.EntityTypeSlot;
 import org.incenp.obofoundry.sssom.slots.MappingCardinalitySlot;
 import org.incenp.obofoundry.sssom.slots.Slot;
@@ -50,6 +52,18 @@ public class VersionEnforcerVisitor<T> extends SlotVisitorBase<T> {
     public void visit(Slot<T> slot, T object, Object unused) {
         if ( !slot.getCompliantVersion().isCompatibleWith(targetVersion) ) {
             slot.setValue(object, (Object) null);
+        }
+    }
+
+    @Override
+    public void visit(EntityReferenceSlot<T> slot, T object, String value) {
+        if ( !slot.getCompliantVersion().isCompatibleWith(targetVersion) ) {
+            slot.setValue(object, (String) null);
+        } else if ( slot.getName().equals("mapping_justification") ) {
+            MappingJustification justification = MappingJustification.fromString(value);
+            if ( justification != null && !justification.getVersion().isCompatibleWith(targetVersion) ) {
+                slot.setValue(object, MappingJustification.UNSPECIFIED_MATCHING.toString());
+            }
         }
     }
 

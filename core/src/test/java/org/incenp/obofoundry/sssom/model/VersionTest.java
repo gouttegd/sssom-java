@@ -90,6 +90,15 @@ public class VersionTest {
         set = MappingSet.builder().comment("A comment").mappings(new ArrayList<>()).build();
         set.getMappings().add(Mapping.builder().mappingCardinality(MappingCardinality.NONE_TO_NONE).build());
         Assertions.assertEquals(Version.SSSOM_1_1, Version.getCompliantVersion(set));
+
+        // Likewise, but with one of the 1.1 mapping justification values
+        set = MappingSet.builder().mappings(new ArrayList<>()).build();
+        set.getMappings()
+                .add(Mapping.builder().mappingJustification(MappingJustification.LEXICAL_MATCHING.toString()).build());
+        Assertions.assertEquals(Version.SSSOM_1_0, Version.getCompliantVersion(set));
+        set.getMappings().add(
+                Mapping.builder().mappingJustification(MappingJustification.AGENT_BASED_MATCHING.toString()).build());
+        Assertions.assertEquals(Version.SSSOM_1_1, Version.getCompliantVersion(set));
     }
 
     @Test
@@ -120,18 +129,35 @@ public class VersionTest {
     }
 
     @Test
+    void testCheckComplianceWithMappingJustification() {
+        MappingSet set = MappingSet.builder().mappings(new ArrayList<>()).build();
+        set.getMappings()
+                .add(Mapping.builder().mappingJustification(MappingJustification.LEXICAL_MATCHING.toString()).build());
+        Assertions.assertTrue(Version.SSSOM_1_0.isCompliant(set));
+        Assertions.assertTrue(Version.SSSOM_1_1.isCompliant(set));
+
+        set.getMappings().add(
+                Mapping.builder().mappingJustification(MappingJustification.LLM_BASED_MATCHING.toString()).build());
+        Assertions.assertFalse(Version.SSSOM_1_0.isCompliant(set));
+        Assertions.assertTrue(Version.SSSOM_1_1.isCompliant(set));
+    }
+
+    @Test
     void testEnforceCompliance() {
         MappingSet set = new MappingSet();
         set.setComment("A comment");
         set.setPublicationDate(LocalDate.now());
         set.setMappingToolId("tool:id");
         set.getMappings(true).add(Mapping.builder().subjectType(EntityType.COMPOSED_ENTITY_EXPRESSION)
-                .predicateType(EntityType.OWL_ANNOTATION_PROPERTY).build());
+                .predicateType(EntityType.OWL_ANNOTATION_PROPERTY)
+                .mappingJustification(MappingJustification.LLM_BASED_MATCHING.toString()).build());
 
         Version.SSSOM_1_0.enforceCompliance(set);
         Assertions.assertTrue(Version.SSSOM_1_0.isCompliant(set));
         Assertions.assertNull(set.getMappingToolId());
         Assertions.assertNull(set.getMappings().get(0).getSubjectType());
         Assertions.assertNull(set.getMappings().get(0).getPredicateType());
+        Assertions.assertEquals(MappingJustification.UNSPECIFIED_MATCHING.toString(),
+                set.getMappings().get(0).getMappingJustification());
     }
 }

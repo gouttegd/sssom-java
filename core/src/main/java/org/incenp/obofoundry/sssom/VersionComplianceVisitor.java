@@ -5,7 +5,9 @@ import java.util.Set;
 
 import org.incenp.obofoundry.sssom.model.EntityType;
 import org.incenp.obofoundry.sssom.model.MappingCardinality;
+import org.incenp.obofoundry.sssom.model.MappingJustification;
 import org.incenp.obofoundry.sssom.model.Version;
+import org.incenp.obofoundry.sssom.slots.EntityReferenceSlot;
 import org.incenp.obofoundry.sssom.slots.EntityTypeSlot;
 import org.incenp.obofoundry.sssom.slots.MappingCardinalitySlot;
 import org.incenp.obofoundry.sssom.slots.Slot;
@@ -59,6 +61,17 @@ public class VersionComplianceVisitor<T> extends SlotVisitorBase<T> {
         // For almost all slots, all we need to do is to use directly the version the
         // slot itself declares to be needing
         versions.add(slot.getCompliantVersion());
+    }
+
+    @Override
+    public void visit(EntityReferenceSlot<T> slot, T object, String value) {
+        versions.add(slot.getCompliantVersion());
+        if ( slot.getName().equals("mapping_justification") ) {
+            MappingJustification justification = MappingJustification.fromString(value);
+            if ( justification != null ) {
+                versions.add(justification.getVersion());
+            }
+        }
     }
 
     @Override
