@@ -23,7 +23,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumSet;
 
+import org.incenp.obofoundry.sssom.model.MappingJustification;
 import org.incenp.obofoundry.sssom.model.MappingSet;
+import org.incenp.obofoundry.sssom.model.Version;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -206,5 +208,30 @@ public class ValidatorTest {
         Assertions.assertTrue(v.validate(ms).contains(ValidationError.MISSING_REVIEWER));
         ms.getMappings().get(4).getReviewerLabel(true).add("Alice");
         Assertions.assertTrue(v.validate(ms).isEmpty());
+    }
+
+    @Test
+    void testInvalidJustification() throws SSSOMFormatException, IOException {
+        TSVReader reader = new TSVReader("src/test/resources/sets/exo2c.sssom.tsv");
+        reader.setValidationEnabled(false);
+        MappingSet ms = reader.read();
+        Validator strict = new Validator(ValidationLevel.FULL);
+        Validator lax = new Validator(ValidationLevel.EXTENDED);
+
+        // Introduce a bogus mapping justification
+        ms.getMappings().get(4).setMappingJustification("https://w3id.org/semapv/vocab/NotAValidJustification");
+        Assertions.assertTrue(strict.validate(ms).contains(ValidationError.INVALID_JUSTIFICATION));
+        Assertions.assertTrue(lax.validate(ms).isEmpty());
+
+        // Introduce a 1.1-specific justification (the exo2c set has no explicit version
+        // and is thus assumed to be 1.0-compliant)
+        ms.getMappings().get(4).setMappingJustification(MappingJustification.LLM_BASED_MATCHING.toString());
+        Assertions.assertTrue(strict.validate(ms).contains(ValidationError.INVALID_JUSTIFICATION));
+        Assertions.assertTrue(lax.validate(ms).isEmpty());
+
+        // Let the set declare itself 1.1-compliant
+        ms.setSssomVersion(Version.SSSOM_1_1);
+        Assertions.assertTrue(strict.validate(ms).isEmpty());
+        Assertions.assertTrue(lax.validate(ms).isEmpty());
     }
 }

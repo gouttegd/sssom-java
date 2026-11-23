@@ -35,7 +35,8 @@ public enum ValidationError {
     INVALID_PREDICATE_TYPE("Invalid predicate type"),
     MISSING_RECORD_ID("Records with missing ID", true),
     DUPLICATED_RECORD_ID("Records with duplicated ID", true),
-    MISSING_REVIEWER("Missing reviewer ID or label");
+    MISSING_REVIEWER("Missing reviewer ID or label"),
+    INVALID_JUSTIFICATION("Invalid justification");
 
     private String msg;
     private boolean setLevel;

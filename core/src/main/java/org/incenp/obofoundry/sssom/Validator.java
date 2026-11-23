@@ -24,6 +24,7 @@ import java.util.EnumSet;
 import org.incenp.obofoundry.sssom.checks.DuplicatedRecordIdValidator;
 import org.incenp.obofoundry.sssom.checks.IMappingSetValidator;
 import org.incenp.obofoundry.sssom.checks.IMappingValidator;
+import org.incenp.obofoundry.sssom.checks.InvalidJustificationValidator;
 import org.incenp.obofoundry.sssom.checks.MissingJustificationValidator;
 import org.incenp.obofoundry.sssom.checks.MissingLicenseValidator;
 import org.incenp.obofoundry.sssom.checks.MissingObjectValidator;
@@ -72,10 +73,13 @@ public class Validator {
         case FULL:
             MissingRecordIdValidator v1 = new MissingRecordIdValidator();
             DuplicatedRecordIdValidator v2 = new DuplicatedRecordIdValidator();
+            InvalidJustificationValidator v3 = new InvalidJustificationValidator();
             setValidators.add(v1);
             setValidators.add(v2);
+            setValidators.add(v3);
             mappingValidators.add(v1);
             mappingValidators.add(v2);
+            mappingValidators.add(v3);
             // Fall-through
 
         case EXTENDED:

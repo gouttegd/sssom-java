@@ -41,8 +41,6 @@ public enum ValidationLevel {
 
     /**
      * Perform an exhaustive validation.
-     * <p>
-     * This is, for now, in fact equivalent to the {@link #EXTENDED} level.
      */
     FULL
 }
