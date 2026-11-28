@@ -1,3 +1,9 @@
+Changes in sssom-java 1.13.2
+----------------------------
+
+    * Added validation of mapping_justification values.
+
+
 Changes in sssom-java 1.13.1
 ----------------------------
 
