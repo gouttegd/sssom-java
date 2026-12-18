@@ -331,4 +331,23 @@ public class RDFReaderTest {
             Assertions.fail(e);
         }
     }
+
+    @Test
+    void testDatatypePropertyIRIs() throws IOException {
+        RDFReader reader = new RDFReader("src/test/resources/sets/test-data-property-iris.ttl");
+        MappingSet ms;
+
+        try {
+            ms = reader.read();
+            Assertions.assertEquals(EntityType.OWL_DATA_PROPERTY, ms.getMappings().get(0).getSubjectType());
+            Assertions.assertEquals(EntityType.OWL_DATA_PROPERTY, ms.getMappings().get(0).getObjectType());
+        } catch ( SSSOMFormatException e ) {
+            Assertions.fail(e);
+        }
+
+        reader = new RDFReader("src/test/resources/sets/test-data-property-iris.ttl");
+        reader.setAssumedVersion(Version.SSSOM_1_1);
+        SSSOMFormatException sfe = Assertions.assertThrows(SSSOMFormatException.class, reader::read);
+        Assertions.assertEquals("Typing error when parsing 'object_type'", sfe.getMessage());
+    }
 }

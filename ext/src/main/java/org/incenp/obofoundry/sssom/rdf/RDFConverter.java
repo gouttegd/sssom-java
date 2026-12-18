@@ -745,8 +745,18 @@ public class RDFConverter {
         // Covers all enum-based slots
         @Override
         public void visit(Slot<T> slot, T target, Object unused) {
+            String stringValue = rdfValue.stringValue();
+            /*
+             * SSSOM 1.0 has been incorrectly associating EntityType.OWL_DATA_PROPERTY to
+             * owl:DataProperty, which is not the valid IRI for datatype properties. We
+             * still accept that value for backward compatibility.
+             */
+            if ( stringValue.equals("http://www.w3.org/2002/07/owl#DataProperty")
+                    && targetVersion == Version.SSSOM_1_0 ) {
+                stringValue = EntityType.OWL_DATA_PROPERTY.getIRI();
+            }
             try {
-                slot.setValue(target, rdfValue.stringValue());
+                slot.setValue(target, stringValue);
             } catch ( IllegalArgumentException e ) {
                 error = new SSSOMFormatException(String.format("Typing error when parsing '%s'", slot.getName()));
             }

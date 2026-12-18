@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 public enum EntityType {
     OWL_CLASS("http://www.w3.org/2002/07/owl#Class", "owl:Class"),
     OWL_OBJECT_PROPERTY("http://www.w3.org/2002/07/owl#ObjectProperty", "owl:ObjectProperty"),
-    OWL_DATA_PROPERTY("http://www.w3.org/2002/07/owl#DataProperty", "owl:DataProperty"),
+    OWL_DATA_PROPERTY("http://www.w3.org/2002/07/owl#DatatypeProperty", "owl:DatatypeProperty"),
     OWL_ANNOTATION_PROPERTY("http://www.w3.org/2002/07/owl#AnnotationProperty", "owl:AnnotationProperty"),
     OWL_NAMED_INDIVIDUAL("http://www.w3.org/2002/07/owl#NamedIndividual", "owl:NamedIndividual"),
     SKOS_CONCEPT("http://www.w3.org/2004/02/skos/core#Concept", "skos:Concept"),
