@@ -1,3 +1,9 @@
+Changes in sssom-java 1.13.3
+----------------------------
+
+    * Fixed RDF rendering of `owl data property` enum value.
+
+
 Changes in sssom-java 1.13.2
 ----------------------------
 
