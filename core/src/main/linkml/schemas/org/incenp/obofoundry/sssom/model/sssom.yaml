@@ -29,9 +29,11 @@ enums:
   sssom_version_enum:
     permissible_values:
       "1.0":
+        title: Version 1 0
         meaning: sssom:version1.0
         description: SSSOM specification version 1.0
       "1.1":
+        title: Version 1 1
         meaning: sssom:version1.1
         description: SSSOM specification version 1.1
   entity_type_enum:
@@ -75,6 +77,10 @@ enums:
           value MUST NOT be used in the predicate_type slot. This specifications
           does not prescribe how an ID representing a composite entity should be
           interpreted; this is left at the discretion of applications.
+        instantiates:
+          - sssom:Versionable
+        annotations:
+          added_in: "1.1"
         see_also:
           - https://github.com/mapping-commons/sssom/issues/402
           - https://github.com/mapping-commons/sssom/blob/master/examples/schema/composite-entities.sssom.tsv
@@ -86,39 +92,60 @@ enums:
           Negating the mapping predicate. The meaning of the triple becomes
           subject_id is not a predicate_id match to object_id.
         meaning: sssom:NegatedPredicate
+
   mapping_cardinality_enum:
     permissible_values:
       "1:1":
+        title: one to one
         description:
           Indicates the mapping record is about a one-to-one mapping, that is,
           the subject and the object are only mapped to each other, exclusive of
           any other subject or object.
       "1:n":
+        title: one to many
         description:
           Indicates the mapping record is about a one-to-many mapping, that is,
-          the same subject is mapped to several different objects.
+          the same subject is mapped to several different objects in several
+          independent mapping records.
+        see_also:
+          - sssom:mappings
       "n:1":
+        title: many to one
         description:
           Indicates the mapping record is about a many-to-one mapping, that is,
-          several different subjects are mapped to the same object.
+          several different subjects are mapped to the same object in several
+          independent mapping records.
+        see_also:
+          - sssom:mappings
       "n:n":
+        title: many to many
         description:
           Indicates the mapping record is about a many-to-many mapping, that is,
           the subject is mapped to several different objects and the object is
-          mapped to several different subjects.
+          mapped to several different subjects in several independent mapping
+          records.
+        see_also:
+          - sssom:mappings
       "1:0":
+        title: one to none
         description:
           Indicates that the subject has no match in the object vocabulary. This
           value MUST only be used when the object_id is sssom:NoTermFound.
       "0:1":
+        title: none to one
         description:
           Indicates that the object has no match in the subject vocabulary. This
           value MUST only be used when the subject_id is sssom:NoTermFound.
       "0:0":
+        title: none to none
         description:
           Indicates that there is no match between the subject vocabulary and
           the object vocabulary. This value MUST only be used when both the
           subject_id and the object_id are sssom:NoTermFound.
+        instantiates:
+          - sssom:Versionable
+        annotations:
+          added_in: "1.1"
 
 types:
   EntityReference:
@@ -247,7 +274,17 @@ slots:
     description: A URL to a homepage of this mapping commons.
     range: NonRelativeURI
   mappings:
-    description: Contains a list of mapping objects.
+    description: A list of mapping objects (also known as “mapping records”).
+
+      Mapping objects within such a list are always independent of each other
+      and, therefore, MUST be interpreted in isolation. This means, for example,
+      that if a list contains a mapping between A and B, and a mapping between A
+      and C, the only possible interpretation is that A is mapped independently
+      to B and to C – NOT that A is mapped to some combination of B and C.
+
+      That mappings must be interpreted in isolation does not preclude drawing
+      inferences from several mappings, as long as each mapping is always
+      interpreted on its own.
     range: mapping
     multivalued: true
     inlined_as_list: true
@@ -420,7 +457,7 @@ slots:
     recommended: true
   object_category:
     description:
-      The conceptual category to which the subject belongs to. This can be a
+      The conceptual category to which the object belongs to. This can be a
       string denoting the category or a term from a controlled vocabulary. This
       slot is deliberately underspecified. Conceptual categories can range from
       those that are found in general upper ontologies such as BFO (e.g.
@@ -447,7 +484,7 @@ slots:
       A mapping justification is an action (or the written representation of
       that action) of showing a mapping to be right or reasonable.
     range: EntityReference
-    pattern: "^semapv:(MappingReview|ManualMappingCuration|LogicalReasoning|LexicalMatching|CompositeMatching|UnspecifiedMatching|SemanticSimilarityThresholdMatching|LexicalSimilarityThresholdMatching|MappingChaining|MappingInversion|StructuralMatching|InstanceBasedMatching|BackgroundKnowledgeBasedMatching)$"
+    pattern: "^semapv:(MappingReview|ManualMappingCuration|LogicalReasoning|LexicalMatching|CompositeMatching|UnspecifiedMatching|SemanticSimilarityThresholdMatching|LexicalSimilarityThresholdMatching|MappingChaining|MappingInversion|StructuralMatching|InstanceBasedMatching|BackgroundKnowledgeBasedMatching|MachineLearningBasedMatching|EmbeddingBasedMatching|TransformerBasedMatching|GraphRepresentationLearningBasedMatching|LLMBasedMatching|AgentBasedMatching|BoundedPathMatching)$"
     required: true
     any_of:
       - equals_string: semapv:LexicalMatching
@@ -463,6 +500,13 @@ slots:
       - equals_string: semapv:StructuralMatching
       - equals_string: semapv:InstanceBasedMatching
       - equals_string: semapv:BackgroundKnowledgeBasedMatching
+      - equals_string: semapv:MachineLearningBasedMatching
+      - equals_string: semapv:EmbeddingBasedMatching
+      - equals_string: semapv:TransformerBasedMatching
+      - equals_string: semapv:GraphRepresentationLearningBasedMatching
+      - equals_string: semapv:LLMBasedMatching
+      - equals_string: semapv:AgentBasedMatching
+      - equals_string: semapv:BoundedPathMatching
     examples:
       - value: semapv:LexicalMatching
       - value: semapv:ManualMappingCuration
@@ -1499,13 +1543,14 @@ classes:
   Versionable:
     class_uri: sssom:Versionable
     description:
-      Metamodel extension class to manage slots that may not exist in all
-      versions of the model.
+      Metamodel extension class to manage schema elements that may not exist in
+      all versions of the model.
     attributes:
       added_in:
         description:
-          The version of the specification in which the slot was added. If not
-          specified, the slot must be assumed to have been added in version 1.0.
+          The version of the specification in which the element was added. If
+          not specified, the element must be assumed to have been present since
+          version 1.0.
         range: sssom_version_enum
   NoTermFound:
     class_uri: sssom:NoTermFound
