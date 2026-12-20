@@ -495,7 +495,7 @@ public class RDFConverter {
      * Extracts extension definitions from the RDF model, if extensions are enabled
      * by policy.
      */
-    private void extensionsFromRDF(MappingSet ms, Model model, Resource set) {
+    private void extensionsFromRDF(MappingSet ms, Model model, Resource set) throws SSSOMFormatException {
         if ( extraPolicy == ExtraMetadataPolicy.NONE ) {
             return;
         }
@@ -504,6 +504,12 @@ public class RDFConverter {
         for ( Statement st : model.filter(set, Constants.SSSOM_EXT_DEFINITIONS, null) ) {
             if ( st.getObject().isResource() ) {
                 Resource defNode = (Resource) st.getObject();
+
+                IRI type = Models.objectIRI(model.filter(defNode, RDF.TYPE, null))
+                        .orElse(Constants.SSSOM_EXT_DEFINITION);
+                if ( type != Constants.SSSOM_EXT_DEFINITION ) {
+                    throw getTypingError("extension_definitions");
+                }
 
                 IRI prop = Models.objectIRI(model.filter(defNode, Constants.SSSOM_EXT_PROPERTY, null)).orElse(null);
                 IRI hint = Models.objectIRI(model.filter(defNode, Constants.SSSOM_EXT_TYPEHINT, null)).orElse(null);
@@ -890,8 +896,7 @@ public class RDFConverter {
             values.sort((a, b) -> a.getProperty().compareTo(b.getProperty()));
             for ( ExtensionDefinition ed : values ) {
                 BNode edNode = Values.bnode(String.valueOf(bnodeCounter++));
-                // FIXME: The SSSOM spec does not say how extension definitions should be
-                // serialised in RDF.
+                model.add(edNode, RDF.TYPE, Constants.SSSOM_EXT_DEFINITION);
                 model.add(edNode, Constants.SSSOM_EXT_PROPERTY, Values.iri(ed.getProperty()));
                 recordUsedIRI(ed.getProperty());
                 if ( ed.getSlotName() != null ) {

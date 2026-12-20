@@ -18,23 +18,23 @@
   dcterms:title "O2C set with extensions";
   <http://sssom.invalid/ext_undeclared_foo> "Foo B";
   EXPROP:fooProperty "Foo A";
-  sssom:extension_definitions [
+  sssom:extension_definitions [ a sssom:ExtensionDefinition;
       sssom:property <http://sssom.invalid/ext_undeclared_baz>;
       sssom:slot_name "ext_undeclared_baz";
       sssom:type_hint xsd:string
-    ], [
+    ], [ a sssom:ExtensionDefinition;
       sssom:property <http://sssom.invalid/ext_undeclared_foo>;
       sssom:slot_name "ext_undeclared_foo";
       sssom:type_hint xsd:string
-    ], [
+    ], [ a sssom:ExtensionDefinition;
       sssom:property EXPROP:barProperty;
       sssom:slot_name "ext_bar";
       sssom:type_hint xsd:integer
-    ], [
+    ], [ a sssom:ExtensionDefinition;
       sssom:property EXPROP:bazProperty;
       sssom:slot_name "ext_baz";
       sssom:type_hint linkml:Uriorcurie
-    ], [
+    ], [ a sssom:ExtensionDefinition;
       sssom:property EXPROP:fooProperty;
       sssom:slot_name "ext_foo";
       sssom:type_hint xsd:string

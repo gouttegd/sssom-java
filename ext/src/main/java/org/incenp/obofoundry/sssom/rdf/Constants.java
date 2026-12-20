@@ -50,6 +50,11 @@ public class Constants {
     public static final IRI SSSOM_EXT_DEFINITIONS = Values.iri(SSSOM_NS, "extension_definitions");
 
     /**
+     * The IRI used in RDF to represent an individual “Extension Definition” object.
+     */
+    public static final IRI SSSOM_EXT_DEFINITION = Values.iri(SSSOM_NS, "ExtensionDefinition");
+
+    /**
      * The IRI of the property that gives the name of an extension slot.
      */
     public static final IRI SSSOM_EXT_SLOTNAME = Values.iri(SSSOM_NS, "slot_name");
