@@ -830,6 +830,20 @@ public class TSVReaderTest {
         }
     }
 
+    @Test
+    void testBooleanLikeValuesAreNotReadAsBooleans() throws IOException {
+        TSVReader reader = new TSVReader("src/test/resources/sets/test-boolean-like-values.sssom.tsv");
+        MappingSet ms;
+
+        try {
+            ms = reader.read();
+            Assertions.assertEquals("no", ms.getMappingSetTitle());
+            Assertions.assertEquals("yes", ms.getComment());
+        } catch ( SSSOMFormatException e ) {
+            Assertions.fail(e);
+        }
+    }
+
     private void compare(ExtensionDefinition expected, ExtensionDefinition actual) {
         Assertions.assertEquals(expected.getSlotName(), actual.getSlotName());
         Assertions.assertEquals(expected.getProperty(), actual.getProperty());

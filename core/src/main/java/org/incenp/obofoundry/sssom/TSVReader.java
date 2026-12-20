@@ -45,6 +45,7 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.fasterxml.jackson.dataformat.yaml.YAMLParser.Feature;
 
 /**
  * A parser to read a SSSOM mapping set from the TSV serialisation format. It
@@ -547,8 +548,8 @@ public class TSVReader extends SSSOMReader {
             // Parse the metadata block into a generic map
             ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
             try {
-                @SuppressWarnings("unchecked")
-                Map<String, Object> rawSet = mapper.readValue(reader, Map.class);
+                Map<String, Object> rawSet = mapper.readerFor(Map.class)
+                        .with(Feature.PARSE_BOOLEAN_LIKE_WORDS_AS_STRINGS).readValue(reader);
                 ms = converter.convertMappingSet(rawSet);
             } catch ( JsonParseException | JsonMappingException e ) {
                 throw new SSSOMFormatException("Invalid YAML metadata", e);
