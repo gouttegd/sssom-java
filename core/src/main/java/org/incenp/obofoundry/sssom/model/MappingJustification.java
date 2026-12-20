@@ -31,6 +31,7 @@ import java.util.Map;
  */
 public enum MappingJustification {
     LEXICAL_MATCHING("LexicalMatching"),
+    LOGICAL_REASONING("LogicalReasoning"),
     COMPOSITE_MATCHING("CompositeMatching"),
     UNSPECIFIED_MATCHING("UnspecifiedMatching"),
     SEMANTIC_SIMILARITY_THRESHOLD_MATCHING("SemanticSimilarityThresholdMatching"),

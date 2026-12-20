@@ -47,7 +47,7 @@ public class MatchTypeConverter implements IYAMLPreprocessor {
                         value = "semapv:LexicalMatching";
                         break;
                     case "Logical":
-                        value = "semapv:LogicalMatching";
+                        value = "semapv:LogicalReasoning";
                         break;
                     case "HumanCurated":
                         value = "semapv:ManualMappingCuration";

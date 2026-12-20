@@ -310,7 +310,7 @@ public class TSVReaderTest {
         reader.setValidationEnabled(false);
         MappingSet ms = reader.read();
 
-        String[] expectedJustifications = { "LexicalMatching", "LogicalMatching", "ManualMappingCuration",
+        String[] expectedJustifications = { "LexicalMatching", "LogicalReasoning", "ManualMappingCuration",
                 "CompositeMatching", "ManualMappingCuration", "SemanticSimilarityThresholdMatching",
                 "UnspecifiedMatching", null };
         EntityType[] expectedEntityTypes = { EntityType.SKOS_CONCEPT, EntityType.OWL_CLASS,
