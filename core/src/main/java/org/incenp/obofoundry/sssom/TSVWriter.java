@@ -398,9 +398,9 @@ public class TSVWriter extends SSSOMWriter {
         public void visit(VersionSlot<MappingSet> slot, MappingSet set, Version value) {
             if ( value != Version.SSSOM_1_0 && value != Version.UNKNOWN ) {
                 sb.append(linePrefix);
-                sb.append("sssom_version: \"");
+                sb.append("sssom_version: ");
                 sb.append(value.toString());
-                sb.append("\"\n");
+                sb.append("\n");
             }
         }
 
