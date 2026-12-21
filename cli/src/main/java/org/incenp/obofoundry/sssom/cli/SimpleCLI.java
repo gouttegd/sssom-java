@@ -342,6 +342,10 @@ public class SimpleCLI implements Runnable {
                 converter = AnnotationOptionConverter.class,
                 description = "Annotate the mapping set with the specified value.")
         AnnotationOption[] annotations;
+
+        @Option(names = { "--tsv-always-quote-yaml" },
+                description = "Quote all values in the YAML metadata block (SSSOM/TSV format).")
+        boolean tsvAlwaysQuoteYAML;
     }
 
     enum OutputMapSource {
@@ -812,6 +816,7 @@ public class SimpleCLI implements Runnable {
             }
             writer = new TSVWriter(stream, metaStream);
             ((TSVWriter) writer).enableCSV(fmt == SerialisationFormat.CSV);
+            ((TSVWriter) writer).setAlwaysQuote(outputOpts.tsvAlwaysQuoteYAML);
             break;
         }
 

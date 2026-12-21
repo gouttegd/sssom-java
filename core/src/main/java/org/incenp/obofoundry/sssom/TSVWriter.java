@@ -73,6 +73,7 @@ public class TSVWriter extends SSSOMWriter {
     private BufferedWriter tsvWriter, metaWriter;
     private Set<String> usedPrefixes = new HashSet<String>();
     private boolean isCSV = false;
+    private boolean alwaysQuote = false;
 
     /**
      * Creates a new instance that will write data to the specified files.
@@ -166,6 +167,18 @@ public class TSVWriter extends SSSOMWriter {
      */
     public void enableCSV(boolean csv) {
         isCSV = csv;
+    }
+
+    /**
+     * Forces the writer to always quote all YAML scalar values. The default
+     * behaviour is to only quote the values that cannot be rendered in YAML plain
+     * style.
+     * 
+     * @param alwaysQuote If {@code true}, all scalar values in the metadata block
+     *                    will be written in YAML double-quoted style.
+     */
+    public void setAlwaysQuote(boolean alwaysQuote) {
+        this.alwaysQuote = alwaysQuote;
     }
 
     @Override
@@ -339,18 +352,26 @@ public class TSVWriter extends SSSOMWriter {
             sb.append(linePrefix);
             sb.append(slot.getName());
             sb.append(": ");
-            sb.append(SSSOMUtils.format(value));
+            escapeYAML(sb, SSSOMUtils.format(value));
             sb.append("\n");
         }
 
         @Override
         public void visit(DateSlot<MappingSet> slot, MappingSet set, LocalDate value) {
-            sb.append(String.format("%s%s: %s\n", linePrefix, slot.getName(), SSSOMUtils.format(value)));
+            sb.append(linePrefix);
+            sb.append(slot.getName());
+            sb.append(": ");
+            escapeYAML(sb, SSSOMUtils.format(value));
+            sb.append("\n");
         }
 
         @Override
         public void visit(Slot<MappingSet> slot, MappingSet set, Object value) {
-            sb.append(String.format("%s%s: %s\n", linePrefix, slot.getName(), value.toString()));
+            sb.append(linePrefix);
+            sb.append(slot.getName());
+            sb.append(": ");
+            escapeYAML(sb, value.toString());
+            sb.append("\n");
         }
 
         @Override
@@ -362,7 +383,7 @@ public class TSVWriter extends SSSOMWriter {
                 for ( ExtensionDefinition definition : definitions ) {
                     sb.append(linePrefix);
                     sb.append("  - slot_name: ");
-                    sb.append(definition.getSlotName());
+                    escapeYAML(sb, definition.getSlotName());
                     sb.append('\n');
                     sb.append(linePrefix);
                     sb.append("    property: ");
@@ -399,7 +420,7 @@ public class TSVWriter extends SSSOMWriter {
             if ( value != Version.SSSOM_1_0 && value != Version.UNKNOWN ) {
                 sb.append(linePrefix);
                 sb.append("sssom_version: ");
-                sb.append(value.toString());
+                escapeYAML(sb, value.toString());
                 sb.append("\n");
             }
         }
@@ -423,7 +444,7 @@ public class TSVWriter extends SSSOMWriter {
          */
         private void escapeYAML(StringBuilder sb, String s) {
             int start = sb.length();
-            boolean quote = false;
+            boolean quote = alwaysQuote;
             ArrayList<Integer> delayedEscapes = new ArrayList<Integer>();
 
             if ( s.isEmpty() ) {

@@ -439,6 +439,24 @@ public class TSVWriterTest {
         }
     }
 
+    @Test
+    void testQuoteAllYAMLScalars() throws IOException, SSSOMFormatException {
+        TSVReader reader = new TSVReader("src/test/resources/sets/exo2c.sssom.tsv");
+        MappingSet ms = reader.read();
+
+        File written = new File("src/test/resources/sets/test-quote-all-yaml-values.sssom.tsv.out");
+        TSVWriter writer = new TSVWriter(written);
+        writer.setAlwaysQuote(true);
+        writer.write(ms);
+
+        File expected = new File("src/test/resources/sets/test-quote-all-yaml-values.sssom.tsv");
+        boolean same = FileUtils.contentEquals(expected, written);
+        Assertions.assertTrue(same);
+        if ( same ) {
+            written.delete();
+        }
+    }
+
     /*
      * Checks that a mapping set is written exactly as we expect. This method will
      * write the provided set to a temporary file and compares the written file with
