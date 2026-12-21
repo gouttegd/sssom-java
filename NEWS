@@ -1,3 +1,12 @@
+Changes in sssom-java 1.13.4
+----------------------------
+
+    * Allow optional systematic quoting of scalar values in YAML metadata.
+    * Make sure that boolean-like strings are not interpreted as booleans.
+    * Fix missing `rdf:type sssom:ExtensionDefinition` triple.
+    * Fix unrecognised use of `semapv:LogicalReasoning` justification.
+
+
 Changes in sssom-java 1.13.3
 ----------------------------
 
