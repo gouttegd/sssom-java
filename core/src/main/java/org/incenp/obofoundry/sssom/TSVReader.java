@@ -40,6 +40,7 @@ import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.RuntimeJsonMappingException;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvParser;
@@ -545,11 +546,25 @@ public class TSVReader extends SSSOMReader {
         MappingSet ms;
 
         if ( reader != null ) {
+
+            /**
+             * ROBOT provides a version of Jackson that does not support the
+             * PARSE_BOOLEAN_LIKE_WORDS_AS_STRINGS feature yet, so we have to dynamically
+             * query for the availability of that feature.
+             */
+            Feature noBooleanParsing = null;
+            try {
+                noBooleanParsing = Feature.valueOf("PARSE_BOOLEAN_LIKE_WORDS_AS_STRINGS");
+            } catch ( IllegalArgumentException iae ) {
+            }
+
             // Parse the metadata block into a generic map
             ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+            ObjectReader mapReader = mapper.readerFor(Map.class);
             try {
-                Map<String, Object> rawSet = mapper.readerFor(Map.class)
-                        .with(Feature.PARSE_BOOLEAN_LIKE_WORDS_AS_STRINGS).readValue(reader);
+                Map<String, Object> rawSet = noBooleanParsing != null
+                        ? mapReader.with(noBooleanParsing).readValue(reader)
+                        : mapReader.readValue(reader);
                 ms = converter.convertMappingSet(rawSet);
             } catch ( JsonParseException | JsonMappingException e ) {
                 throw new SSSOMFormatException("Invalid YAML metadata", e);
