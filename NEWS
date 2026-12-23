@@ -1,3 +1,9 @@
+Changes in sssom-java 1.13.5
+----------------------------
+
+    * Fixed a critical bug that made the ROBOT plugin completely unusable.
+
+
 Changes in sssom-java 1.13.4
 ----------------------------
 
